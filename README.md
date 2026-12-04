@@ -1,5 +1,3 @@
-markdown
-
 # 🚀 Keenetic Tailscale + AdGuard Home Installer
 
 [![Version](https://img.shields.io/badge/version-5.0-blue.svg)](https://github.com/DKhoa25/keenetic-tailscale-adguard)
@@ -20,6 +18,7 @@ markdown
 - [Cấu Hình Sau Cài Đặt](#-cấu-hình-sau-cài-đặt)
 - [Xử Lý Sự Cố](#-xử-lý-sự-cố)
 - [Gỡ Cài Đặt](#-gỡ-cài-đặt)
+- [Ủng Hộ Tác Giả](#-ủng-hộ-tác-giả-donate)
 - [Đóng Góp](#-đóng-góp)
 - [Giấy Phép](#-giấy-phép)
 
@@ -52,7 +51,7 @@ markdown
 
 ## 🔧 Yêu Cầu Hệ Thống
 
-### Router/Hệ Thống
+### Router / Hệ Thống
 | Yêu cầu | Chi tiết |
 |---------|----------|
 | **Hệ điều hành** | OpenWrt 22.03+ hoặc Keenetic OS |
@@ -70,124 +69,62 @@ markdown
 ---
 
 ## 📦 Cài Đặt Nhanh
+
+```bash
 # 1. Cập nhật Entware
 opkg update
 
 # 2. Cài các gói hỗ trợ SSL
 opkg install wget-ssl ca-certificates
 
-# 3. Clone
-
-# Xóa thư mục cũ
+# 3. Xóa thư mục cũ (nếu có) và Clone lại từ GitHub
 rm -rf /opt/keenetic-tailscale-adguard
-
-# Clone lại từ GitHub
 cd /opt
-git clone https://github.com/DKhoa25/keenetic-tailscale-adguard.git
+git clone [https://github.com/DKhoa25/keenetic-tailscale-adguard.git](https://github.com/DKhoa25/keenetic-tailscale-adguard.git)
 
-# Di chuyển vào thư mục
+# 4. Di chuyển vào thư mục, cấp quyền và chạy script
 cd /opt/keenetic-tailscale-adguard
-# Cấp quyền và chạy
 chmod +x install.sh
 ./install.sh
-
+```
 📖 Hướng Dẫn Chi Tiết
-Quá Trình Cài Đặt
+Các Bước Thực Hiện Của Script
 
-Script sẽ tự động thực hiện các bước sau:
-Các Bước Chi Tiết
-1️⃣ Kiểm Tra Môi Trường
+    Kiểm Tra Môi Trường: Kiểm tra quyền root, xác định kiến trúc CPU, đảm bảo đủ dung lượng trống và kết nối internet.
 
-    Kiểm tra quyền root
+    Backup Cài Đặt Cũ: Tự động backup thư mục /opt/keenetic-tailscale-adguard với timestamp trước khi cài đặt sạch.
 
-    Xác định kiến trúc CPU
+    Cài Đặt Dependencies: Tự động cài đặt các gói cần thiết (git, wget, curl, ca-certificates).
 
-    Đảm bảo đủ dung lượng trống
+    Tải Mã Nguồn: Clone từ GitHub, hỗ trợ fallback tải trực tiếp nếu clone thất bại kèm xác thực checksum.
 
-    Kiểm tra opkg và kết nối internet
+    Cài Đặt Chính: Cài đặt Tailscale và AdGuard Home, cấu hình services và thiết lập auto-start.
 
-2️⃣ Backup Cài Đặt Cũ
-
-    Tự động backup thư mục /opt/keenetic-tailscale-adguard
-
-    Lưu backup với timestamp
-
-    Xóa thư mục cũ để cài đặt sạch
-
-3️⃣ Cài Đặt Dependencies
-
-    Tự động cài đặt các gói cần thiết:
-
-        git - Quản lý source code
-
-        wget / curl - Tải file
-
-        ca-certificates - Chứng chỉ SSL
-
-        Các gói cần thiết cho Tailscale và AdGuard
-
-4️⃣ Tải Mã Nguồn
-
-    Ưu tiên clone từ GitHub
-
-    Fallback: Tải trực tiếp nếu clone thất bại
-
-    Xác thực checksum file
-
-5️⃣ Cài Đặt Chính
-
-    Cài đặt Tailscale (VPN mesh)
-
-    Cài đặt AdGuard Home (DNS filter)
-
-    Cấu hình services
-
-    Thiết lập auto-start
-
-6️⃣ Kiểm Tra Sau Cài Đặt
-
-    Xác nhận services đang chạy
-
-    Hiển thị thông tin cài đặt
-
-    Log chi tiết quá trình
+    Kiểm Tra Sau Cài Đặt: Xác nhận services đang chạy, hiển thị thông tin cấu hình và log chi tiết.
 
 ⚙️ Cấu Hình Sau Cài Đặt
 🔗 Cấu Hình Tailscale
-bash
-
 # Khởi động Tailscale
 /etc/init.d/tailscale start
 
 # Đăng nhập và kết nối
 tailscale up
 
-# Kiểm tra trạng thái
+# Kiểm tra trạng thái & danh sách thiết bị
 tailscale status
-
-# Danh sách thiết bị kết nối
 tailscale status --peers
 
-# Tắt/Chạy Tailscale
-tailscale down
+# Bắt đầu / Dừng Tailscale
 tailscale up
-
+tailscale down
+```
 🛡️ Cấu Hình AdGuard Home
-bash
 
-# Truy cập Web Interface
-http://[ROUTER_IP]:3000
+    Truy cập Web Interface tại: http://[ROUTER_IP]:3000 (hoặc http://192.168.1.1:3000)
 
-# Hoặc
-http://192.168.1.1:3000
-
-# Mật khẩu mặc định (nếu có)
-Username: admin
-Password: admin  # Thay đổi ngay sau khi đăng nhập
+    Tài khoản mặc định: admin / admin (Đổi mật khẩu ngay sau khi đăng nhập lần đầu)
 
 Cấu Hình DNS
-bash
-
 # Set DNS mặc định cho router
 uci set network.lan.dns="127.0.0.1"
 uci commit network
@@ -199,87 +136,43 @@ uci set dhcp.@dnsmasq[0].resolvfile="/tmp/resolv.conf.auto"
 uci set dhcp.@dnsmasq[0].server="127.0.0.1#5335"
 uci commit dhcp
 /etc/init.d/dnsmasq restart
-
-🌐 Cấu Hình Bộ Lọc
-
-Bộ lọc khuyến nghị:
-text
-
-https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
-https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt
-https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/SpywareFilter/sections/tracking_servers.txt
-https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/BaseFilter/sections/adservers.txt
-
+```
+Bộ Lọc Khuyến Nghị
+[https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts](https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts)
+[https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt](https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt)
+[https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/SpywareFilter/sections/tracking_servers.txt](https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/SpywareFilter/sections/tracking_servers.txt)
+[https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/BaseFilter/sections/adservers.txt](https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/master/BaseFilter/sections/adservers.txt)
+```
 🔍 Xử Lý Sự Cố
-Lỗi Thường Gặp
-1. Cannot connect to internet
-text
+Lỗi Thường Gặp & Giải Pháp
 
-❌ Kiểm tra:
-- Router có kết nối WAN không?
-- DNS có hoạt động không? (ping 8.8.8.8)
-- Cấu hình mạng có đúng không?
+    Cannot connect to internet: Kiểm tra kết nối WAN, kiểm tra DNS (ping 8.8.8.8) và cấu hình mạng.
 
-2. No space left on device
-text
+    No space left on device: Dọn dẹp bớt các gói không cần thiết (opkg remove), xóa log cũ hoặc mở rộng phân vùng /opt.
 
-❌ Giải pháp:
-- Xóa các gói không cần thiết: opkg remove [package]
-- Xóa log cũ: rm -rf /var/log/*.log
-- Mở rộng partition /opt
+    Tailscale not starting: Kiểm tra lệnh /etc/init.d/tailscale status, tailscale up --help hoặc xem file log tại /var/log/tailscale.log.
 
-3. Tailscale not starting
-text
-
-❌ Kiểm tra:
-- tailscale status
-- /etc/init.d/tailscale status
-- tailscale up --help
-- Xem log: tail -f /var/log/tailscale.log
-
-4. AdGuard Home không khởi động
-bash
-
-# Kiểm tra log
-/etc/init.d/adguardhome status
-tail -f /var/log/adguardhome.log
-
-# Kiểm tra port
-netstat -tuln | grep 3000
-netstat -tuln | grep 5335
-
-# Reset AdGuard
+    AdGuard Home không khởi động: Kiểm tra trạng thái service, kiểm tra port 3000 và 5335, hoặc reset database bằng lệnh:
 rm -rf /opt/adguardhome/data/*.db
 /etc/init.d/adguardhome restart
-
-5. Lỗi sau khi update OpenWrt
-bash
-
-# Reinstall các gói
-opkg update
-opkg install --force-reinstall tailscale adguardhome
-
-# Restart services
-/etc/init.d/tailscale restart
-/etc/init.d/adguardhome restart
-
-🔍 Kiểm Tra Log
-bash
-
+```
+Lỗi sau khi update OpenWrt: Cài đặt lại gói và khởi động lại service:
+opkg update && opkg install --force-reinstall tailscale adguardhome
+/etc/init.d/tailscale restart && /etc/init.d/adguardhome restart
+```
+Kiểm Tra Log
 # Log cài đặt
 cat /var/log/keenetic-install/install_*.log
 
-# Tailscale
+# Log Tailscale
 logread | grep tailscale
-tail -f /var/log/tailscale.log
 
-# AdGuard Home
+# Log AdGuard Home
 logread | grep adguardhome
-cat /opt/adguardhome/data/querylog.json | tail -20
-
+```
 🗑️ Gỡ Cài Đặt
-bash
 
+Nếu muốn gỡ bỏ hoàn toàn công cụ khỏi hệ thống, chạy các lệnh sau:
 # 1. Dừng services
 /etc/init.d/tailscale stop
 /etc/init.d/adguardhome stop
@@ -289,91 +182,50 @@ rm /etc/init.d/tailscale
 rm /etc/init.d/adguardhome
 
 # 3. Xóa thư mục cài đặt
-rm -rf /opt/keenetic-tailscale-adguard
-rm -rf /opt/tailscale
-rm -rf /opt/adguardhome
+rm -rf /opt/keenetic-tailscale-adguard /opt/tailscale /opt/adguardhome
 
-# 4. Xóa cấu hình (optional)
-rm -rf /etc/config/tailscale
-rm -rf /etc/config/adguardhome
-
-# 5. Xóa gói (optional)
+# 4. Xóa file cấu hình và gói cài đặt
+rm -rf /etc/config/tailscale /etc/config/adguardhome
 opkg remove tailscale adguardhome --autoremove
 
-# 6. Xóa log
+# 5. Xóa thư mục log
 rm -rf /var/log/keenetic-install
+```
+☕ Ủng Hộ Tác Giả (Donate)
+
+Nếu bạn thấy công cụ này hữu ích và muốn mời tác giả một ly cà phê, bạn có thể ủng hộ qua các kênh dưới đây:
+
+    Quét mã QR (Ngân hàng):
+
+    PayPal: paypal.me/DKhoa78
 
 🤝 Đóng Góp
 
 Chúng tôi rất hoan nghênh các đóng góp để cải thiện dự án!
-Cách Đóng Góp
 
     Fork repository
 
-    Tạo branch mới: git checkout -b feature/amazing-feature
+    Tạo branch mới (git checkout -b feature/amazing-feature)
 
-    Commit thay đổi: git commit -m 'Add some amazing feature'
+    Commit thay đổi (git commit -m 'Add some amazing feature')
 
-    Push lên branch: git push origin feature/amazing-feature
+    Push lên branch (git push origin feature/amazing-feature)
 
     Tạo Pull Request
 
 Báo Cáo Lỗi
 
-Vui lòng tạo issue với các thông tin:
+Vui lòng tạo Issue trên GitHub kèm theo:
 
     Mô tả lỗi chi tiết
 
     Log file (/var/log/keenetic-install/install_*.log)
 
-    Thông tin router: uname -a, opkg list-installed
-
-    Các bước tái hiện lỗi
-
-📝 Changelog
-Version 1.0 (Current)
-
-    ✅ Thêm kiểm tra dung lượng đĩa
-
-    ✅ Cải thiện xử lý lỗi
-
-    ✅ Hỗ trợ nhiều kiến trúc hơn
-
-    ✅ Backup tự động trước khi cài đặt
-
-    ✅ Thêm fallback tải source
-
-    ✅ Cải thiện logging và debug
-
-    ✅ Tự động dọn dẹp file tạm
-
-    ➕ Thêm hỗ trợ AdGuard Home
-
-    ✅ Tối ưu hóa script
-
-    🔧 Sửa lỗi cài đặt trên Keenetic
-
-    ➕ Tích hợp Tailscale
-
-    🔧 Cải thiện tương thích OpenWrt
+    Thông tin router (uname -a, opkg list-installed)
 
 📄 Giấy Phép
 
-Dự án được phân phối dưới giấy phép MIT. Xem file LICENSE để biết thêm chi tiết.
-text
-
-MIT License
-
-Copyright (c) 2024 DKhoa25
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-...
-
+Dự án được phân phối dưới giấy phép MIT License. Xem file LICENSE để biết thêm chi tiết.
 🙏 Cảm Ơn
 
     Tailscale - VPN mesh đơn giản và an toàn
@@ -386,10 +238,6 @@ furnished to do so, subject to the following conditions:
 
 📞 Liên Hệ
 
-    GitHub: DKhoa25
+    GitHub: @DKhoa25
 
-    Issues: Báo cáo lỗi
-
-    Discussions: Thảo luận
-
-<div align="center"> <sub>Built with ❤️ by <a href="https://github.com/DKhoa25">DKhoa25</a></sub> </div> ```
+    Telegram: @DKhoa78
